@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --script \"${CLAUDE_PLUGIN_ROOT}/hooks/reply-in-korean.py\" remind || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --script \"${CLAUDE_PLUGIN_ROOT}/hooks/reply-in-korean.py\" remind || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --script \"${CLAUDE_PLUGIN_ROOT}/hooks/reply-in-korean.py\" remind || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --script \"${CLAUDE_PLUGIN_ROOT}/hooks/reply-in-korean.py\" stop || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
