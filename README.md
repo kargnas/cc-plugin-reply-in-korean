@@ -31,6 +31,16 @@ claude plugin install reply-in-korean --marketplace kargnas/cc-plugin-reply-in-k
 
 저장소가 비공개이면, 이 저장소를 읽을 수 있는 GitHub 계정의 git 자격 증명이 있는 컴퓨터에서만 설치됩니다. SSH 키를 쓰거나, `gh auth login` 뒤에 `gh auth setup-git`을 실행해 두면 됩니다.
 
+설치할 때 이미 실행 중이던 세션은 플러그인을 불러오지 않습니다. 그런 세션은 다시 시작해야 훅이 켜집니다.
+
+## 업데이트
+
+```
+claude plugin update reply-in-korean@cc-plugin-reply-in-korean
+```
+
+`plugin.json`에 `version`이 없어서, 설치본은 커밋 SHA를 버전으로 씁니다. 그래서 이 저장소에 새 커밋이 올라오면 위 명령으로 그 커밋을 받습니다. 새 내용은 세션을 다시 시작한 뒤에 적용됩니다.
+
 ## 요구 사항
 
 - PATH에서 찾을 수 있는 [uv](https://docs.astral.sh/uv/). 훅은 `uv run`으로 표준 라이브러리만 쓰는 Python 스크립트를 실행합니다.
