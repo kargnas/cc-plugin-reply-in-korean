@@ -29,8 +29,6 @@ claude plugin install reply-in-korean --marketplace kargnas/cc-plugin-reply-in-k
 
 데스크톱 앱에서는 프롬프트 입력칸 옆의 + 버튼을 누르고 Plugins, Add marketplace 순서로 들어가 `kargnas/cc-plugin-reply-in-korean`을 넣은 뒤 Add plugin을 누릅니다.
 
-저장소가 비공개이면, 이 저장소를 읽을 수 있는 GitHub 계정의 git 자격 증명이 있는 컴퓨터에서만 설치됩니다. SSH 키를 쓰거나, `gh auth login` 뒤에 `gh auth setup-git`을 실행해 두면 됩니다.
-
 설치할 때 이미 실행 중이던 세션은 플러그인을 바로 불러오지 않습니다. 그런 세션에서는 `/reload-plugins`를 실행하거나 세션을 다시 시작하면 훅이 켜집니다.
 
 ## 업데이트
