@@ -1,88 +1,101 @@
-# reply-in-korean
+# reply-language
 
-한국어로 대화하는데 Claude Code가 영어로 답하는 문제를 막는 Claude Code 플러그인입니다.
+A Claude Code plugin that keeps Claude's replies in the language from Claude Code's `language` setting.
 
-Opus 5.5는 영어 도구 출력이나 영어 작업 알림을 읽은 직후에 진행 안내와 최종 답변을 영어로 쓰는 일이 잦습니다. CLAUDE.md에 응답 언어 규칙을 적어 두어도 대화가 길어지면 잘 지켜지지 않습니다([anthropics/claude-code#96326](https://github.com/anthropics/claude-code/issues/96326)). 이 플러그인은 응답 언어 규칙을 계속 다시 넣고, 최종 답이 대부분 영어면 한 번 막아서 한국어로 다시 쓰게 합니다.
+Opus 5.5 often switches to English for progress notes and final answers right after it reads English tool output or an English task notification. The `language` setting and CLAUDE.md rules alone do not hold over a long session ([anthropics/claude-code#96326](https://github.com/anthropics/claude-code/issues/96326)). This plugin adds a short language rule at the points where the switch happens. When the final answer is still in the wrong language, it blocks once and asks Claude to restate it.
 
-## 설치
+## Install
 
-Claude Code 터미널 세션의 프롬프트에서 실행합니다.
-
-```
-/plugin install reply-in-korean --marketplace kargnas/cc-plugin-reply-in-korean
-```
-
-마켓플레이스를 추가할지 물으면 `y`를 누르고, 설치 범위는 user를 고릅니다.
-
-셸에서는 다음 명령을 씁니다.
+Run this at the prompt of a Claude Code terminal session:
 
 ```
-claude plugin install reply-in-korean --marketplace kargnas/cc-plugin-reply-in-korean
+/plugin install reply-language --marketplace kargnas/cc-plugin-reply-language
 ```
 
-`--marketplace` 옵션이 없는 버전에서는 두 단계로 설치합니다.
+Answer `y` when it asks to add the marketplace, and choose the user scope.
+
+From a shell:
 
 ```
-/plugin marketplace add kargnas/cc-plugin-reply-in-korean
-/plugin install reply-in-korean@cc-plugin-reply-in-korean
+claude plugin install reply-language --marketplace kargnas/cc-plugin-reply-language
 ```
 
-데스크톱 앱에서는 프롬프트 입력칸 옆의 + 버튼을 누르고 Plugins, Add marketplace 순서로 들어가 `kargnas/cc-plugin-reply-in-korean`을 넣은 뒤 Add plugin을 누릅니다.
-
-설치할 때 이미 실행 중이던 세션은 플러그인을 바로 불러오지 않습니다. 그런 세션에서는 `/reload-plugins`를 실행하거나 세션을 다시 시작하면 훅이 켜집니다.
-
-## 업데이트
+On versions without the `--marketplace` option, install in two steps:
 
 ```
-claude plugin update reply-in-korean@cc-plugin-reply-in-korean
+/plugin marketplace add kargnas/cc-plugin-reply-language
+/plugin install reply-language@cc-plugin-reply-language
 ```
 
-`plugin.json`에 `version`이 없어서, 설치본은 커밋 SHA를 버전으로 씁니다. 그래서 이 저장소에 새 커밋이 올라오면 위 명령으로 그 커밋을 받습니다. 새 내용은 세션을 다시 시작한 뒤에 적용됩니다.
+In the desktop app, press the + button next to the prompt box, open Plugins, then Add marketplace, enter `kargnas/cc-plugin-reply-language`, and press Add plugin.
 
-## 요구 사항
+Sessions that were already running when you installed the plugin do not load it. Run `/reload-plugins` in those sessions or start a new one.
 
-- PATH에서 찾을 수 있는 [uv](https://docs.astral.sh/uv/). 훅은 `uv run`으로 표준 라이브러리만 쓰는 Python 스크립트를 실행합니다.
-- Claude Code 2.1.335에서 시험했습니다. 다른 버전은 시험하지 않았습니다.
+## Choose the language
 
-## 하는 일
+The plugin follows Claude Code's `language` setting. Set it with `/config` (Language) or in a settings file:
 
-| 시점 | 훅 이벤트 | 하는 일 |
+```json
+{ "language": "Korean" }
+```
+
+Any language name or ISO code works, for example `Fluent Korean`, `日本語`, `ja`, or `pt-BR`. The plugin does nothing when `language` is unset or names English.
+
+Claude Code does not pass this setting to hooks, so the plugin reads it from these files and uses the first one that sets it:
+
+1. `.claude/settings.local.json` in the project
+2. `.claude/settings.json` in the project
+3. `~/.claude/settings.json`, or `$CLAUDE_CONFIG_DIR/settings.json` when that variable is set
+
+A `language` that is set only with `--settings` or in managed settings is not seen.
+
+## Update
+
+```
+claude plugin update reply-language@cc-plugin-reply-language
+```
+
+`plugin.json` has no `version`, so the installed copy uses the commit SHA as its version, and this command fetches the newest commit. Start a new session to load it.
+
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/) on PATH. The hooks run a standard-library Python script with `uv run`.
+- Tested with Claude Code 2.1.335 only.
+
+## What it does
+
+| When | Hook event | Action |
 |---|---|---|
-| 프롬프트가 들어올 때 | `UserPromptSubmit` | 응답 언어 규칙 한 문단을 맥락에 넣습니다. |
-| 도구 호출 묶음이 끝날 때 | `PostToolBatch` | 다음 글을 한국어로 쓰라는 한 줄을 넣습니다. |
-| 대화를 압축한 뒤 | `SessionStart` (`compact`) | 규칙 한 문단을 다시 넣습니다. |
-| 답을 끝낼 때 | `Stop` | 최종 답이 대부분 영어면 한 번 막고, 같은 내용을 한국어로 다시 쓰게 합니다. |
+| A prompt arrives | `UserPromptSubmit` | Adds a two-sentence language rule. |
+| A batch of tool calls ends | `PostToolBatch` | Adds one line that asks for the next text in the language. |
+| After compaction | `SessionStart` (`compact`) | Adds the language rule again. |
+| Claude finishes its answer | `Stop` | If the final answer is in the wrong language, blocks once and asks Claude to restate it. |
 
-- 영어인지 판정할 때 코드 블록, 인라인 코드, URL, 경로, 인용은 세지 않습니다. 판정 기준은 `hooks/reply-in-korean.py`의 `MIN_LETTERS`와 `MAX_HANGUL_SHARE`입니다.
-- 판정은 한글과 영문자만 셉니다. 그래서 일본어나 중국어 답은 막지 않습니다.
-- 사용자가 영어로 답하라고 했으면, 한 번 막힌 뒤 같은 영어 답을 설명 없이 다시 보냅니다.
-- 사람이 읽지 않는 세션에서는 아무것도 하지 않습니다. `claude -p` 실행, Agent SDK 실행, 다른 Claude Code 프로세스 안에서 띄운 세션이 여기에 해당합니다.
+How the `Stop` hook decides that an answer is in the wrong language:
 
-## 실험 결과
+- For a language written in a non-Latin script, the hook compares the answer's non-Latin letters with its Latin letters. A language counts as non-Latin when its English name or ISO code is in `NON_LATIN`, or when the name itself is written in a non-Latin script, such as `한국어`.
+- For any other language, the hook counts common English words such as "the" and "which" (`ENGLISH_WORDS`), because the answer and English share one alphabet.
+- Code blocks, inline code, URLs, paths, and quotes are not counted, and short answers are never blocked.
+- The thresholds are `MIN_LETTERS`, `MAX_NATIVE_SHARE`, and `MIN_ENGLISH_SHARE`. All of these live in `hooks/reply-language.py`.
 
-영어 드리프트가 있던 실제 세션을 Opus 5.5와 Claude Code 2.1.335로 재생했습니다. 재생한 장면에서는 영어 작업 알림이 도구 호출 세 번을 요청하고, 호출마다 사용자에게 한 문장씩 알리라고 합니다.
+If the user asked for a reply in another language, Claude sends the same answer again without explanation.
 
-| 조건 | 실행 횟수 | 진행 안내 중 영어 | 영어 최종 초안 | 사용자가 받은 최종 답 중 영어 |
-|---|---|---|---|---|
-| `Stop` 훅만 | 15 | 32개 중 9개 | 15회 중 13회 | 0회 |
-| 네 훅 모두 | 20 | 50개 중 2개 | 20회 중 0회 | 0회 |
+Sessions that nobody reads are skipped: `claude -p` runs, Agent SDK runs, and sessions started from inside another Claude Code process.
 
-- "영어 최종 초안"은 `Stop` 훅이 검사하기 직전의 마지막 답입니다.
-- 모든 조건에서 `language` 설정은 "Fluent Korean"이었고, CLAUDE.md에는 한국어 작성 지침이 들어 있었습니다. 이런 설정이 없는 환경은 시험하지 않았습니다.
+## Limitations
 
-## 한계
+- When the `Stop` hook blocks, the wrong-language draft is already on screen, and the restated answer comes after it.
+- When you ask for another language, you see the same answer twice.
+- Progress notes still come out in English now and then.
+- For a Latin-script language, a short English answer with few common words, such as a list of "Fixed X" bullets, is not caught.
+- A session started from inside another Claude Code process is recognized by the executable path (`/claude/versions/`) or name (`claude`). This check can break if Claude Code changes its install path.
 
-- `Stop` 훅이 막아도 영어 초안이 먼저 화면에 보이고, 그 뒤에 한국어 답이 옵니다.
-- 영어로 답하라고 하면 같은 영어 답을 두 번 보게 됩니다.
-- 진행 안내가 가끔 영어로 나옵니다.
-- 다른 Claude Code 프로세스 안에서 띄운 세션은 실행 파일 경로(`/claude/versions/`)나 이름(`claude`)으로 알아봅니다. Claude Code의 설치 경로가 바뀌면 이 판단이 틀릴 수 있습니다.
-
-## 테스트
+## Tests
 
 ```
-uv run --script hooks/reply-in-korean.test.py
+uv run --script hooks/reply-language.test.py
 ```
 
-## 라이선스
+## License
 
 [GPL-3.0](LICENSE)

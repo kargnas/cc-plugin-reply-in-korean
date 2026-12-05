@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "cc-plugin-reply-in-korean",
-  "description": "Claude Code plugin that keeps replies in Korean.",
+  "name": "cc-plugin-reply-language",
+  "description": "Claude Code plugin that keeps replies in your configured language.",
   "owner": {
     "name": "kargnas",
     "url": "https://github.com/kargnas"
   },
   "plugins": [
     {
-      "name": "reply-in-korean",
-      "description": "Keeps Claude Code's user-facing replies in Korean.",
+      "name": "reply-language",
+      "description": "Keeps Claude Code's user-facing replies in the language from the `language` setting.",
       "source": "./",
       "category": "productivity"
     }
