@@ -109,7 +109,7 @@ Sessions that nobody reads are skipped: `claude -p` runs, Agent SDK runs, and se
 ## Tests
 
 ```
-uv run --script hooks/reply-language.test.py
+uv run --script tests/reply-language.test.py
 ```
 
 ## License

@@ -4,9 +4,9 @@
 # ///
 """Self-check for reply-language.py.
 
-    uv run --script hooks/reply-language.test.py [hook path]
+    uv run --script tests/reply-language.test.py [hook path]
 
-The hook path defaults to the reply-language.py next to this file. The settings
+The hook path defaults to hooks/reply-language.py in this repository. The settings
 files live in temporary directories, so your own settings are not read.
 """
 import json
@@ -19,7 +19,7 @@ import time
 import uuid
 
 SCRIPT = (os.path.expanduser(sys.argv[1]) if len(sys.argv) > 1
-          else os.path.join(os.path.dirname(os.path.abspath(__file__)), "reply-language.py"))
+          else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hooks", "reply-language.py"))
 TOP_PID = os.environ.get("CLAUDE_PID") or str(os.getppid())
 CONFIG_DIR = tempfile.mkdtemp()
 PROJECT_DIR = tempfile.mkdtemp()

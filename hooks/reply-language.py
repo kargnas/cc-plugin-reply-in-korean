@@ -36,6 +36,7 @@ RESTATE = (
     "without explanation. Otherwise, without new tool calls, restate the same content in natural {language}. "
     "Keep code, identifiers, paths, and verbatim quotes as they are."
 )
+CONTEXT = {"UserPromptSubmit": RULE, "SessionStart": RULE, "PostToolBatch": NEXT_TEXT}
 
 ENGLISH = {"english", "en"}
 NON_LATIN = {
@@ -143,9 +144,6 @@ def nobody_reads(event):
     with open(cache, "w") as fh:
         fh.write("nested" if nested else "top")
     return nested
-
-
-CONTEXT = {"UserPromptSubmit": RULE, "SessionStart": RULE, "PostToolBatch": NEXT_TEXT}
 
 
 def remind(event, language):
