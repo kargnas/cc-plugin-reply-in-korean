@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "reply-language",
-  "description": "Keeps Claude Code's user-facing replies in the language from the `language` setting. Re-adds a short language rule on every prompt, tool batch and compaction, and asks for a restatement when the final answer is in the wrong language.",
+  "description": "Keeps Claude Code's user-facing replies in the language from the `language` setting. Re-adds a short language rule on every prompt, tool batch and compaction, asks for a restatement when the final answer is in the wrong language, and ships writing-style presets as output styles.",
   "author": {
     "name": "kargnas",
     "url": "https://github.com/kargnas"

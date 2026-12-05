@@ -4,6 +4,8 @@ A Claude Code plugin that keeps Claude's replies in the language from Claude Cod
 
 Opus 5.5 often switches to English for progress notes and final answers right after it reads English tool output or an English task notification. The `language` setting and CLAUDE.md rules alone do not hold over a long session ([anthropics/claude-code#96326](https://github.com/anthropics/claude-code/issues/96326)). This plugin adds a short language rule at the points where the switch happens. When the final answer is still in the wrong language, it blocks once and asks Claude to restate it.
 
+The plugin also ships writing-style presets as output styles. A preset sits in the system prompt, so it adds nothing to each turn.
+
 ## Install
 
 Run this at the prompt of a Claude Code terminal session:
@@ -48,6 +50,20 @@ Claude Code does not pass this setting to hooks, so the plugin reads it from the
 3. `~/.claude/settings.json`, or `$CLAUDE_CONFIG_DIR/settings.json` when that variable is set
 
 A `language` that is set only with `--settings` or in managed settings is not seen.
+
+## Writing-style presets
+
+| Preset | For | What it asks for |
+|---|---|---|
+| `reply-language:Fluent Korean` | Korean | Calm, plain Korean in full sentences, without translationese such as "~에 대한 분석을 진행하다", padded noun phrases, or em dashes. |
+
+Select a preset with `/output-style`, or in a settings file:
+
+```json
+{ "outputStyle": "reply-language:Fluent Korean" }
+```
+
+A preset keeps Claude Code's default coding instructions (`keep-coding-instructions: true`). Only one output style is active at a time, so a preset replaces any other output style you use. A preset sets only the tone. The reply language still comes from `language`.
 
 ## Update
 
