@@ -1,11 +1,11 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
-  "name": "reply-in-korean",
-  "description": "Keeps Claude Code's user-facing replies in Korean. Re-adds the reply-language rule on every prompt, tool batch and compaction, and asks for a Korean restatement when the final answer is mostly English.",
+  "name": "reply-language",
+  "description": "Keeps Claude Code's user-facing replies in the language from the `language` setting. Re-adds a short language rule on every prompt, tool batch and compaction, asks for a restatement when the final answer is in the wrong language, and ships writing-style presets as output styles.",
   "author": {
     "name": "kargnas",
     "url": "https://github.com/kargnas"
   },
-  "repository": "https://github.com/kargnas/cc-plugin-reply-in-korean",
+  "repository": "https://github.com/kargnas/cc-plugin-reply-language",
   "license": "GPL-3.0-only"
 }
